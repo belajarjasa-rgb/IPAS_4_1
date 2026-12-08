@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PETUALANGAN CERDAS IPAS - SDN PAKUHAJI I</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Fredoka (Kartun 3D Ceria) & Nunito (Mudah dibaca anak SD) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tone.js untuk Efek Suara Edukatif -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #38BDF8 0%, #34D399 50%, #FBBF24 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      color: #1E293B;
+    }
+
+    h1, h2, h3, .font-cartoon {
+      font-family: var(--font-display);
+    }
+
+    /* Gaya Tombol 3D Kartun */
+    .btn-3d {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      top: 0;
+    }
+    .btn-3d:active:not(:disabled) {
+      top: 4px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2) !important;
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+    }
+
+    .btn-green-3d {
+      background: linear-gradient(180deg, #22C55E 0%, #16A34A 100%);
+      box-shadow: 0 6px 0 #15803D, 0 10px 20px rgba(22, 163, 74, 0.35);
+      border: 3px solid #86EFAC;
+    }
+
+    .btn-blue-3d {
+      background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+      box-shadow: 0 6px 0 #1D4ED8, 0 10px 20px rgba(37, 99, 235, 0.35);
+      border: 3px solid #93C5FD;
+    }
+
+    .btn-orange-3d {
+      background: linear-gradient(180deg, #F97316 0%, #EA580C 100%);
+      box-shadow: 0 6px 0 #C2410C, 0 10px 20px rgba(234, 88, 12, 0.35);
+      border: 3px solid #FDBA74;
+    }
+
+    .btn-yellow-3d {
+      background: linear-gradient(180deg, #FACC15 0%, #EAB308 100%);
+      box-shadow: 0 6px 0 #CA8A04, 0 10px 20px rgba(234, 179, 8, 0.35);
+      border: 3px solid #FEF08A;
+      color: #422006;
+    }
+
+    .btn-purple-3d {
+      background: linear-gradient(180deg, #A855F7 0%, #9333EA 100%);
+      box-shadow: 0 6px 0 #7E22CE, 0 10px 20px rgba(147, 51, 234, 0.35);
+      border: 3px solid #D8B4FE;
+    }
+
+    /* Kartu 3D Utama */
+    .card-3d {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      border: 5px solid #FFFFFF;
+      box-shadow: 0 14px 0 rgba(15, 23, 42, 0.12), 0 25px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Animasi Mengambang & Memantul */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes bounceJoy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-16px) scale(1.08); }
+      70% { transform: translateY(-6px) scale(0.98); }
+    }
+    .animate-joy {
+      animation: bounceJoy 0.7s ease-in-out;
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    .animate-shake {
+      animation: shakeGentle 0.45s ease-in-out;
+    }
+
+    /* Opsi Jawaban Interaktif */
+    .option-card {
+      transition: all 0.2s ease;
+      border: 3px solid #E2E8F0;
+      box-shadow: 0 5px 0 #CBD5E1;
+    }
+    .option-card:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-color: #38BDF8;
+      background-color: #F0F9FF;
+      box-shadow: 0 7px 0 #7DD3FC;
+    }
+    .option-card.selected-correct {
+      background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
+      border-color: #22C55E;
+      box-shadow: 0 5px 0 #16A34A;
+      color: #14532D;
+    }
+    .option-card.selected-wrong {
+      background: linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%);
+      border-color: #F97316;
+      box-shadow: 0 5px 0 #EA580C;
+      color: #7C2D12;
+    }
+    .option-card.locked {
+      cursor: default;
+    }
+
+    /* Dekorasi Latar Belakang */
+    .bg-bubble {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Canvas Confetti */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+  <!-- Dekorasi Gelembung Ceria -->
+  <div class="bg-bubble w-40 h-40 -top-10 -left-10"></div>
+  <div class="bg-bubble w-64 h-64 top-1/3 -right-20"></div>
+  <div class="bg-bubble w-48 h-48 -bottom-12 left-1/4"></div>
+
+  <!-- Canvas Confetti Perayaan -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Tombol Kontrol Atas (Fullscreen & Suara) -->
+  <div class="w-full max-w-4xl flex justify-between items-center mb-3 z-20 px-1">
+    <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3.5 py-1.5 rounded-full shadow-md border-2 border-white">
+      <span class="text-xl">🏫</span>
+      <span class="font-extrabold text-xs sm:text-sm text-blue-800 tracking-wide">SDN PAKUHAJI I • KELAS IV</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-sound" onclick="toggleSound()" title="Aktifkan/Matikan Suara"
+        class="btn-3d bg-white text-amber-600 font-extrabold px-3 py-2 rounded-2xl shadow-md border-2 border-amber-200 flex items-center gap-1.5 text-sm">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline" id="sound-text">Suara Aktif</span>
+      </button>
+
+      <button id="btn-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh"
+        class="btn-3d btn-yellow-3d font-cartoon font-bold px-3.5 py-2 rounded-2xl flex items-center gap-1.5 text-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+        </svg>
+        <span>FULLSCREEN</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       HALAMAN 1: HALAMAN PEMBUKA (START SCREEN)
+       ======================================================================= -->
+  <main id="screen-start" class="w-full max-w-4xl card-3d p-5 sm:p-8 z-10 animate-pop-in">
+    <!-- Banner Header & Ikon Sains 3D -->
+    <div class="relative bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500 rounded-3xl p-5 sm:p-7 text-white text-center overflow-hidden shadow-lg border-4 border-sky-200 mb-6">
+      <!-- Ikon Sains Melayang di Sudut -->
+      <div class="flex justify-around items-center text-3xl sm:text-5xl mb-3 select-none">
+        <span class="animate-float" style="animation-delay: 0s;" title="Matahari & Energi">☀️</span>
+        <span class="animate-float" style="animation-delay: 0.5s;" title="Tumbuhan">🌱</span>
+        <span class="animate-float" style="animation-delay: 1s;" title="Magnet & Gaya">🧲</span>
+        <span class="animate-float" style="animation-delay: 1.5s;" title="Wujud Air">💧</span>
+        <span class="animate-float" style="animation-delay: 2s;" title="Energi Listrik">⚡</span>
+      </div>
+
+      <div class="inline-block bg-amber-400 text-amber-950 font-cartoon font-bold text-xs sm:text-sm px-4 py-1 rounded-full shadow mb-2 uppercase tracking-wider border-2 border-white">
+        SDN PAKUHAJI I • MATA PELAJARAN IPAS KELAS IV
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight drop-shadow-md mb-2 leading-tight">
+        PETUALANGAN CERDAS IPAS
+      </h1>
+      <p class="text-lg sm:text-2xl font-bold text-yellow-200 drop-shadow">
+        ✨ Ayo Uji Pengetahuanmu! ✨
+      </p>
+    </div>
+
+    <!-- Grid Ilustrasi Anak Belajar Sains + Form Identitas -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+      
+      <!-- Kolom Kiri: Ilustrasi Kartun Anak SD Belajar Sains (SVG Kustom Ceria) -->
+      <div class="md:col-span-5 flex flex-col items-center justify-center bg-gradient-to-b from-sky-100 to-emerald-100 rounded-3xl p-5 border-4 border-sky-200 relative">
+        <svg viewBox="0 0 260 230" class="w-48 sm:w-56 h-auto drop-shadow-md animate-float">
+          <!-- Matahari -->
+          <circle cx="42" cy="42" r="22" fill="#FBBF24" stroke="#F59E0B" stroke-width="4"/>
+          <g stroke="#F59E0B" stroke-width="4" stroke-linecap="round">
+            <line x1="42" y1="8" x2="42" y2="15"/>
+            <line x1="42" y1="69" x2="42" y2="76"/>
+            <line x1="8" y1="42" x2="15" y2="42"/>
+            <line x1="69" y1="42" x2="76" y2="42"/>
+          </g>
+          <!-- Magnet -->
+          <path d="M205 30 v18 a14 14 0 0 0 28 0 v-18" fill="none" stroke="#EF4444" stroke-width="10" stroke-linecap="round"/>
+          <rect x="200" y="24" width="10" height="10" fill="#CBD5E1"/>
+          <rect x="228" y="24" width="10" height="10" fill="#CBD5E1"/>
+          <!-- Tumbuhan dalam Pot -->
+          <rect x="25" y="175" width="34" height="28" rx="5" fill="#EA580C"/>
+          <rect x="21" y="170" width="42" height="8" rx="3" fill="#F97316"/>
+          <path d="M42 170 Q42 140 42 135" stroke="#16A34A" stroke-width="5" fill="none"/>
+          <ellipse cx="31" cy="148" rx="12" ry="7" transform="rotate(-25 31 148)" fill="#22C55E"/>
+          <ellipse cx="53" cy="142" rx="12" ry="7" transform="rotate(25 53 142)" fill="#22C55E"/>
+          <!-- Karakter Siswa SD Ceria (Seragam Merah Putih) -->
+          <circle cx="135" cy="95" r="42" fill="#FDE68A" stroke="#F59E0B" stroke-width="3"/>
+          <!-- Rambut -->
+          <path d="M93 90 C93 48, 177 48, 177 90 C170 68, 100 68, 93 90 Z" fill="#1E293B"/>
+          <!-- Mata Ceria -->
+          <circle cx="120" cy="94" r="5.5" fill="#1E293B"/>
+          <circle cx="150" cy="94" r="5.5" fill="#1E293B"/>
+          <circle cx="122" cy="92" r="2" fill="#FFFFFF"/>
+          <circle cx="152" cy="92" r="2" fill="#FFFFFF"/>
+          <!-- Pipi Merah -->
+          <ellipse cx="111" cy="105" rx="6" ry="3.5" fill="#FCA5A5"/>
+          <ellipse cx="159" cy="105" rx="6" ry="3.5" fill="#FCA5A5"/>
+          <!-- Senyum Lebar -->
+          <path d="M123 110 Q135 124 147 110" stroke="#991B1B" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <!-- Badan Seragam Putih & Dasi Merah -->
+          <path d="M88 195 C88 145, 182 145, 182 195 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+          <polygon points="135,142 128,158 135,182 142,158" fill="#DC2626"/>
+          <!-- Tabung Erlenmeyer Sains di Tangan -->
+          <polygon points="205,145 188,195 232,195 215,145" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+          <rect x="204" y="132" width="12" height="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="3"/>
+          <circle cx="208" cy="175" r="4" fill="#FFFFFF" opacity="0.8"/>
+          <circle cx="216" cy="162" r="3" fill="#FFFFFF" opacity="0.8"/>
+        </svg>
+
+        <div class="mt-2 text-center bg-white/90 px-4 py-2 rounded-2xl border-2 border-emerald-300 shadow-sm">
+          <p class="font-bold text-emerald-800 text-sm">🎯 35 Soal Pilihan Ganda</p>
+          <p class="text-xs font-semibold text-slate-600">Tumbuhan • Wujud Zat • Gaya & Magnet • Energi</p>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Form Identitas Siswa -->
+      <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+        <div class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-4">
+          <h2 class="text-xl sm:text-2xl font-bold text-amber-900 mb-1 flex items-center gap-2">
+            <span>🧑‍🚀</span> Data Penjelajah Sains
+          </h2>
+          <p class="text-sm text-amber-800 font-semibold">
+            Isi nama lengkap dan kelasmu terlebih dahulu untuk membuka tombol mulai!
+          </p>
+        </div>
+
+        <!-- Input Nama Lengkap -->
+        <div>
+          <label for="input-nama" class="block text-base sm:text-lg font-extrabold text-slate-700 mb-1.5">
+            1. Nama Lengkap Siswa <span class="text-red-500">*</span>
+          </label>
+          <input type="text" id="input-nama" placeholder="Contoh: Ahmad Rizki Pratama"
+            oninput="validateStartForm()"
+            class="w-full text-lg font-bold px-4 py-3.5 rounded-2xl border-4 border-sky-300 focus:border-blue-500 focus:outline-none bg-white shadow-inner text-slate-800 placeholder-slate-400">
+        </div>
+
+        <!-- Pilihan Kelas -->
+        <div>
+          <label for="input-kelas" class="block text-base sm:text-lg font-extrabold text-slate-700 mb-1.5">
+            2. Pilih Kelas <span class="text-red-500">*</span>
+          </label>
+          <select id="input-kelas" onchange="handleClassChange()"
+            class="w-full text-lg font-bold px-4 py-3.5 rounded-2xl border-4 border-emerald-300 focus:border-emerald-500 focus:outline-none bg-white shadow-inner text-slate-800 cursor-pointer">
+            <option value="">-- Pilih Kelas Kamu --</option>
+            <option value="4A">Kelas 4A</option>
+            <option value="4B">Kelas 4B</option>
+            <option value="4C">Kelas 4C</option>
+            <option value="4D">Kelas 4D</option>
+            <option value="LAINNYA">Lainnya (Tulis Nama Kelas)</option>
+          </select>
+
+          <!-- Input tambahan jika memilih 'Lainnya' -->
+          <input type="text" id="input-kelas-lainnya" placeholder="Ketik kelasmu di sini (misal: 4E)"
+            oninput="validateStartForm()"
+            class="hidden mt-3 w-full text-lg font-bold px-4 py-3 rounded-2xl border-4 border-amber-300 focus:border-amber-500 focus:outline-none bg-white text-slate-800">
+        </div>
+
+        <!-- Tombol Mulai Game -->
+        <div class="pt-2">
+          <button id="btn-start-game" onclick="startGame()" disabled
+            class="w-full btn-3d btn-green-3d text-white font-cartoon text-2xl sm:text-3xl font-bold py-4 px-6 rounded-3xl flex items-center justify-center gap-3 tracking-wide">
+            <span>🚀</span>
+            <span>MULAI GAME</span>
+          </button>
+          <p id="start-hint" class="text-center text-xs sm:text-sm font-bold text-rose-600 mt-2">
+            ⚠️ Lengkapi Nama Lengkap dan Kelas untuk mengaktifkan tombol MULAI GAME.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       HALAMAN 2: HALAMAN PERMAINAN (QUIZ ARENA)
+       ======================================================================= -->
+  <section id="screen-game" class="hidden w-full max-w-4xl card-3d p-4 sm:p-7 z-10 animate-pop-in">
+    
+    <!-- Bar Informasi Atas: Nama Peserta, Progress & Skor Sementara -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b-4 border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-blue-500 text-white flex items-center justify-center text-2xl shadow">
+          🧑‍🎓
+        </div>
+        <div>
+          <p id="hud-nama" class="font-extrabold text-slate-800 text-sm sm:text-base leading-tight uppercase">SISWA</p>
+          <span id="hud-kelas" class="inline-block bg-sky-100 text-sky-800 font-extrabold text-xs px-2.5 py-0.5 rounded-full">Kelas 4</span>
+        </div>
+      </div>
+
+      <!-- Indikator Progress & Jumlah Soal Dikerjakan -->
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-50 border-2 border-emerald-300 px-3.5 py-1.5 rounded-2xl text-center">
+          <span class="block text-[11px] font-extrabold text-emerald-700 uppercase">Dikerjakan</span>
+          <span id="hud-answered" class="font-cartoon text-lg sm:text-xl font-bold text-emerald-900">0 / 35</span>
+        </div>
+
+        <div class="bg-amber-50 border-2 border-amber-300 px-3.5 py-1.5 rounded-2xl text-center">
+          <span class="block text-[11px] font-extrabold text-amber-700 uppercase">Skor Sementara</span>
+          <span id="hud-score" class="font-cartoon text-lg sm:text-xl font-bold text-amber-600">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar Visual -->
+    <div class="mb-5">
+      <div class="flex justify-between text-xs sm:text-sm font-extrabold text-slate-600 mb-1.5">
+        <span id="progress-label">Soal 1 dari 35</span>
+        <span id="progress-percent">3%</span>
+      </div>
+      <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden p-1 shadow-inner">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 rounded-full transition-all duration-500" style="width: 3%;"></div>
+      </div>
+    </div>
+
+    <!-- Karakter Pemandu Ceria & Balon Motivasi -->
+    <div class="flex items-center gap-3 sm:gap-4 bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 border-3 border-sky-200 rounded-3xl p-3 sm:p-4 mb-5">
+      <div id="mascot-avatar" class="text-4xl sm:text-5xl select-none transition-transform duration-300">
+        🦉
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-0.5">
+          <span class="bg-indigo-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Prof. Owi (Pemandu Sains)</span>
+          <span id="question-topic-badge" class="bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Materi IPAS</span>
+        </div>
+        <p id="mascot-message" class="text-sm sm:text-base font-extrabold text-slate-700">
+          Baca soal dengan teliti ya! Pilih jawaban yang paling tepat! 🌟
+        </p>
+      </div>
+    </div>
+
+    <!-- Kotak Pertanyaan -->
+    <div class="bg-white border-4 border-blue-200 rounded-3xl p-5 sm:p-6 mb-5 shadow-sm relative">
+      <div class="inline-flex items-center gap-2 bg-blue-600 text-white font-cartoon font-bold text-sm sm:text-base px-4 py-1 rounded-full mb-3 shadow">
+        <span>❓</span>
+        <span id="question-number-badge">SOAL NOMOR 1</span>
+      </div>
+      <h2 id="question-text" class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+        Memuat pertanyaan...
+      </h2>
+    </div>
+
+    <!-- Kotak Respons Visual Benar / Salah -->
+    <div id="feedback-banner" class="hidden mb-5 rounded-2xl p-4 text-center font-cartoon text-xl sm:text-2xl font-bold shadow-md border-4 transition-all">
+    </div>
+
+    <!-- Empat Tombol Pilihan Jawaban (A, B, C, D) -->
+    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-6">
+      <!-- Diisi secara dinamis oleh JavaScript -->
+    </div>
+
+    <!-- Tombol Navigasi Bawah: SEBELUMNYA & SELANJUTNYA -->
+    <div class="flex items-center justify-between gap-3 pt-3 border-t-4 border-slate-100">
+      <button id="btn-prev" onclick="prevQuestion()"
+        class="btn-3d btn-orange-3d text-white font-cartoon font-bold text-base sm:text-lg px-5 py-3.5 rounded-2xl flex items-center gap-2">
+        <span>⬅️</span>
+        <span>SEBELUMNYA</span>
+      </button>
+
+      <button id="btn-next" onclick="nextQuestion()" disabled
+        class="btn-3d btn-blue-3d text-white font-cartoon font-bold text-base sm:text-lg px-6 py-3.5 rounded-2xl flex items-center gap-2">
+        <span id="btn-next-text">SELANJUTNYA</span>
+        <span>➡️</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       HALAMAN 3: HALAMAN HASIL AKHIR (RESULT SCREEN)
+       ======================================================================= -->
+  <section id="screen-result" class="hidden w-full max-w-4xl card-3d p-5 sm:p-8 z-10 animate-pop-in">
+    <div class="text-center mb-6">
+      <div class="inline-block text-5xl sm:text-6xl mb-2 animate-bounce">🏆</div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-blue-700 mb-1">
+        SELAMAT! PETUALANGAN SELESAI!
+      </h1>
+      <p class="text-base sm:text-lg font-bold text-slate-600">
+        Berikut adalah laporan hasil belajarmu pada mata pelajaran IPAS Kelas IV
+      </p>
+    </div>
+
+    <!-- Kartu Skor Utama & Predikat -->
+    <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 rounded-3xl p-6 text-white text-center shadow-xl border-4 border-indigo-200 mb-6">
+      <p class="text-sm sm:text-base font-bold uppercase tracking-widest text-sky-200 mb-1">NILAI AKHIR KAMU</p>
+      <div id="res-nilai" class="font-cartoon text-6xl sm:text-7xl font-extrabold text-yellow-300 drop-shadow-lg my-1">
+        100
+      </div>
+      <div id="res-predikat" class="inline-block bg-white text-indigo-900 font-cartoon text-lg sm:text-2xl font-extrabold px-6 py-2 rounded-full shadow-md mt-2">
+        SANGAT HEBAT!
+      </div>
+    </div>
+
+    <!-- Detail Statistik Peserta -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div class="bg-sky-50 border-3 border-sky-200 rounded-2xl p-4 flex items-center gap-3">
+        <span class="text-3xl">🧑‍🎓</span>
+        <div>
+          <span class="text-xs font-extrabold text-sky-700 uppercase block">Nama Peserta</span>
+          <span id="res-nama" class="text-lg font-extrabold text-slate-800 uppercase">-</span>
+        </div>
+      </div>
+
+      <div class="bg-indigo-50 border-3 border-indigo-200 rounded-2xl p-4 flex items-center gap-3">
+        <span class="text-3xl">🏫</span>
+        <div>
+          <span class="text-xs font-extrabold text-indigo-700 uppercase block">Kelas / Sekolah</span>
+          <span id="res-kelas" class="text-lg font-extrabold text-slate-800">-</span>
+        </div>
+      </div>
+
+      <div class="bg-emerald-50 border-3 border-emerald-200 rounded-2xl p-4 flex items-center gap-3">
+        <span class="text-3xl">✅</span>
+        <div>
+          <span class="text-xs font-extrabold text-emerald-700 uppercase block">Jawaban Benar</span>
+          <span id="res-benar" class="text-xl font-extrabold text-emerald-700">0 Soal</span>
+        </div>
+      </div>
+
+      <div class="bg-rose-50 border-3 border-rose-200 rounded-2xl p-4 flex items-center gap-3">
+        <span class="text-3xl">❌</span>
+        <div>
+          <span class="text-xs font-extrabold text-rose-700 uppercase block">Jawaban Salah</span>
+          <span id="res-salah" class="text-xl font-extrabold text-rose-700">0 Soal</span>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border-3 border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+        <span class="text-3xl">📊</span>
+        <div>
+          <span class="text-xs font-extrabold text-amber-700 uppercase block">Persentase Keberhasilan</span>
+          <span id="res-persentase" class="text-xl font-extrabold text-amber-800">0%</span>
+        </div>
+      </div>
+
+      <div class="bg-purple-50 border-3 border-purple-200 rounded-2xl p-4 flex items-center gap-3">
+        <span class="text-3xl">⏱️</span>
+        <div>
+          <span class="text-xs font-extrabold text-purple-700 uppercase block">Durasi Pengerjaan</span>
+          <span id="res-durasi" class="text-xl font-extrabold text-purple-800">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Pengiriman ke Google Spreadsheet -->
+    <div id="submit-status-box" class="hidden mb-6 p-4 rounded-2xl text-center font-extrabold text-base sm:text-lg border-3">
+    </div>
+
+    <!-- Tiga Tombol Aksi Utama: KIRIM NILAI, LIHAT HASIL, MAIN LAGI -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <button id="btn-submit-score" onclick="kirimNilaiKeSpreadsheet()"
+        class="btn-3d btn-green-3d text-white font-cartoon font-bold text-lg py-4 px-4 rounded-2xl flex items-center justify-center gap-2">
+        <span>📤</span>
+        <span id="btn-submit-text">KIRIM NILAI</span>
+      </button>
+
+      <button onclick="toggleReviewModal(true)"
+        class="btn-3d btn-blue-3d text-white font-cartoon font-bold text-lg py-4 px-4 rounded-2xl flex items-center justify-center gap-2">
+        <span>📋</span>
+        <span>LIHAT HASIL</span>
+      </button>
+
+      <button onclick="resetAndPlayAgain()"
+        class="btn-3d btn-orange-3d text-white font-cartoon font-bold text-lg py-4 px-4 rounded-2xl flex items-center justify-center gap-2">
+        <span>🔄</span>
+        <span>MAIN LAGI</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MODAL LIHAT HASIL (RINGKASAN JAWABAN PESERTA TANPA MEMBOCORKAN KUNCI)
+       ======================================================================= -->
+  <div id="modal-review" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col border-4 border-sky-300 shadow-2xl overflow-hidden animate-pop-in">
+      <div class="bg-blue-600 text-white p-4 sm:p-5 flex justify-between items-center">
+        <h3 class="font-cartoon text-xl sm:text-2xl font-bold flex items-center gap-2">
+          <span>📋</span> Rekapitulasi Jawaban Kamu
+        </h3>
+        <button onclick="toggleReviewModal(false)" class="bg-white/20 hover:bg-white/30 text-white font-extrabold w-9 h-9 rounded-full flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <div id="review-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1 bg-slate-50">
+        <!-- Daftar ringkasan jawaban diisi via JS -->
+      </div>
+      <div class="p-4 bg-white border-t-2 border-slate-200 text-center">
+        <button onclick="toggleReviewModal(false)" class="btn-3d btn-blue-3d text-white font-cartoon font-bold px-8 py-2.5 rounded-2xl">
+          TUTUP REKAP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       SCRIPT LOGIKA GAME, PENGACAKAN FISHER-YATES, AUDIO & INTEGRASI SPREADSHEET
+       ======================================================================= -->
+  <script>
+    /**
+     * KONFIGURASI ENDPOINT GOOGLE APPS SCRIPT
+     * Terhubung langsung ke Web App deployment milik Anda.
+     */
+    const APPS_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbymjS8M95Kp1C3e7Cm95nhtYdXrDAKGatnvdef9AIaw6RuNGJla8wyxnPtTLGka5MAP/exec";
+
+    /**
+     * BANK SOAL LENGKAP: 35 SOAL PILIHAN GANDA IPAS KELAS 4 SD
+// ... existing code ... -->
+      // Pindah Layar & Jalankan Perayaan
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+
+      playSoundEffect("finish");
+      launchConfetti();
+
+      // Otomatis kirim dan simpan hasil ke Google Spreadsheet saat permainan selesai
+      kirimNilaiKeSpreadsheet();
+    }
+
+    /**
+     * MENGISI MODAL LIHAT HASIL (Tanpa menampilkan kunci jawaban)
+// ... existing code ... -->
